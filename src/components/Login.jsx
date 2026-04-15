@@ -1,8 +1,7 @@
 import React from "react";
 import { useForm } from "react-hook-form";
-import axios from "axios";
+import API from "../services/Api";
 import { useNavigate } from "react-router-dom";
-
 
 export default function Login() {
 
@@ -15,128 +14,129 @@ export default function Login() {
   } = useForm();
 
   const onSubmit = async (data) => {
-     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/user/login",
-        data
-      );
+    try {
+      const res = await API.post("/user/login", data);
 
-      // ✅ store login data
       localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("isLoggedIn", true);
 
       alert(res.data.message);
-
-      // ✅ redirect after login
-      navigate("/user/home");
-
+      
+      if (res.data.user.role === "seller") {
+        navigate("/seller/sellerabout");
+      } else if (res.data.user.role === "buyer") {
+        navigate("/user/home");
+      } else if (res.data.user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/user/home");
+      }
+    
     } catch (err) {
       console.log(err);
       alert("Invalid Email or Password ❌");
     }
   };
 
-
   return (
-    <div className="min-h-screen flex">
+    <div className="container-fluid vh-100">
+      <div className="row h-100">
 
-      {/* LEFT IMAGE */}
-      <div className="hidden md:flex w-1/2 h-screen">
-        <img
-          src="https://images.unsplash.com/photo-1557804506-669a67965ba0"
-          alt="office"
-          className="object-cover w-full h-full"
-        />
-      </div>
-
-      {/*  FORM */}
-      <div className="flex items-center justify-center w-full md:w-1/2 px-6">
-        <div className="w-full max-w-md">
-
-          <h2 className="text-3xl font-bold mb-2">Welcome Back 👋</h2>
-          <p className="text-gray-500 mb-6">Please login to continue</p>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
-            {/* EMAIL */}
-            <div>
-              <input
-                type="email"
-                placeholder="Email"
-                className="w-full p-3 border rounded-lg"
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Invalid email format"
-                  }
-                })}
-              />
-              {errors.email && (
-                <p className="text-red-500 text-sm">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            {/* PASSWORD */}
-            <div>
-              <input
-                type="password"
-                placeholder="Password"
-                className="w-full p-3 border rounded-lg"
-                {...register("password", {
-                  required: "Password is required",
-                  minLength: {
-                    value: 6,
-                    message: "Minimum 6 characters"
-                  }
-                })}
-              />
-              {errors.password && (
-                <p className="text-red-500 text-sm">
-                  {errors.password.message}
-                </p>
-              )} 
-          <p className="mt-4 text-sm text-center">
-                 
-               </p>
-               <p className="text-center mt-4">
-            forgot password ???{" "}
-            <span
-              onClick={() => navigate("/forgotpassword")}
-              className="text-blue-500 cursor-pointer"
-            > FORGOT PASSWORD</span>
-              
-           
-          </p>
-                   
-            </div>
-
-            {/* BUTTON */}
-            <button
-              type="submit"
-              className="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600"
-            >
-              Login
-            </button>
-                   
-          </form>
-
-          {/* SIGNUP LINK */}
-          <p className="mt-4 text-sm text-center">
-            Don't have an account?{" "}
-            <span
-              onClick={() => navigate("/signup")}
-              className="text-blue-500 cursor-pointer"
-            >
-              Signup
-            </span>
-          </p>
-
+        {/* LEFT IMAGE */}
+        <div className="col-md-6 d-none d-md-block p-0">
+          <img
+            src="https://images.unsplash.com/photo-1557804506-669a67965ba0"
+            alt="office"
+            className="img-fluid h-100 w-100"
+            style={{ objectFit: "cover" }}
+          />
         </div>
-      </div>
 
+        {/* RIGHT FORM */}
+        <div className="col-md-6 d-flex align-items-center justify-content-center">
+          <div className="card shadow p-4" style={{ width: "100%", maxWidth: "400px" }}>
+
+            <h3 className="text-center mb-2">Welcome Back 👋</h3>
+            <p className="text-center text-muted mb-4">Login to continue</p>
+
+            <form onSubmit={handleSubmit(onSubmit)}>
+
+              {/* EMAIL */}
+              <div className="mb-3">
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="Email"
+                  {...register("email", {
+                    required: "Email is required",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Invalid email format"
+                    }
+                  })}
+                />
+                {errors.email && (
+                  <small className="text-danger">
+                    {errors.email.message}
+                  </small>
+                )}
+              </div>
+
+              {/* PASSWORD */}
+              <div className="mb-3">
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Password"
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: {
+                      value: 6,
+                      message: "Minimum 6 characters"
+                    }
+                  })}
+                />
+                {errors.password && (
+                  <small className="text-danger">
+                    {errors.password.message}
+                  </small>
+                )}
+              </div>
+
+              {/* FORGOT PASSWORD */}
+              <div className="mb-3 text-end">
+                <span
+                  onClick={() => navigate("/forgotpassword")}
+                  className="text-primary cursor-pointer"
+                  style={{ cursor: "pointer" }}
+                >
+                  Forgot Password?
+                </span>
+              </div>
+
+              {/* BUTTON */}
+              <button className="btn btn-primary w-100 mb-3">
+                Login
+              </button>
+
+            </form>
+
+            {/* SIGNUP */}
+            <p className="text-center">
+              Don't have an account?{" "}
+              <span
+                onClick={() => navigate("/signup")}
+                className="text-primary"
+                style={{ cursor: "pointer" }}
+              >
+                Signup
+              </span>
+            </p>
+
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }

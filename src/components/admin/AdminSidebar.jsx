@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { Link, Outlet } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export const AdminSidebar = () => {
 
   const [isOpen, setIsOpen] = useState(true);
+  const navigate = useNavigate();
 
   return (
     <div className="flex min-h-screen">
@@ -39,10 +41,24 @@ export const AdminSidebar = () => {
             </Link>
           </li>
 
+          {/* ✅ NEW */}
           <li>
-            <button className="bg-red-500 px-3 py-1 rounded hover:bg-red-600">
-              Logout
-            </button>
+            <Link to="/admin/add-report" className="block hover:text-blue-400">
+              Add Inspection Report
+            </Link>
+          </li>
+
+          <li>
+           <button
+  onClick={() => {
+    localStorage.removeItem("isAdminLoggedIn");
+    alert("Admin logged out 👋");
+    navigate("/admin");
+  }}
+  className="bg-red-500 px-4 py-2 rounded-lg hover:bg-red-600 transition duration-200 w-full mt-4"
+>
+  🚪 Logout
+</button>
           </li>
 
         </ul>

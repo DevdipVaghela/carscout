@@ -1,4 +1,4 @@
-import axios from 'axios'
+import API from "../../services/Api"; 
 import React from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
@@ -12,11 +12,7 @@ export const Forgotpassword = () => {
     try {
       console.log("Email:", data)
 
-      const res = await axios.post(
-        "http://localhost:5000/api/user/forgotpassword", // ✅ FIXED URL
-        data
-      )
-
+      const res = await API.post("/user/forgotpassword", data);
       console.log(res.data)
       alert(res.data.message)
 

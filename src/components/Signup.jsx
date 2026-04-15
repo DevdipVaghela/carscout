@@ -1,9 +1,7 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-
+import API from "../services/Api";
 
 export default function Signup() {
 
@@ -18,25 +16,15 @@ export default function Signup() {
 
   const password = watch("password");
 
-  
-    const onSubmit = async (data) => {
+  const onSubmit = async (data) => {
     try {
-      console.log("Form data:", data);
-
-      const res = await axios.post(
-        "http://localhost:5000/api/user/register", // ✅ correct URL
-        data
-      );
+      const res = await API.post("/user/register", data);
 
       alert(res.data.message);
 
-      // ❌ confirmPassword store nai karvu
       delete data.confirmPassword;
-
-      // optional localStorage
       localStorage.setItem("user", JSON.stringify(data));
 
-      // ✅ redirect to login
       navigate("/");
 
     } catch (err) {
@@ -44,131 +32,144 @@ export default function Signup() {
       alert("Error ❌");
     }
   };
+
   return (
-    <div className="min-h-screen flex">
+    <div className="container-fluid vh-100">
+      <div className="row h-100">
 
-      {/* LEFT IMAGE */}
-      <div className="hidden md:flex w-1/2 h-screen">
-        <img
-          src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d"
-          alt="office"
-          className="object-cover w-full h-full"
-        />
-      </div>
-
-      {/* FORM */}
-      <div className="flex items-center justify-center w-full md:w-1/2 px-6">
-        <div className="w-full max-w-md">
-
-          <h2 className="text-3xl font-bold mb-2">Create Account 🚀</h2>
-          <p className="text-gray-500 mb-6">Signup to get started</p>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-
-            {/* NAME */}
-            <div>
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="w-full p-3 border rounded-lg"
-                {...register("name", {
-                  required: "Name is required",
-                  minLength: {
-                    value: 3,
-                    message: "Minimum 3 characters"
-                  }
-                })}
-              />
-              {errors.name && (
-                <p className="text-red-500 text-sm">{errors.name.message}</p>
-              )}
-            </div>
-
-            {/* EMAIL */}
-            <div>
-              <input
-                type="email"
-                placeholder="Email"
-                className="w-full p-3 border rounded-lg"
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                    message: "Invalid email format"
-                  }
-                })}
-              />
-              {errors.email && (
-                <p className="text-red-500 text-sm">{errors.email.message}</p>
-              )}
-            </div>
-
-            {/* PASSWORD */}
-            <div>
-              <input
-                type="password"
-                placeholder="Password"
-                className="w-full p-3 border rounded-lg"
-                {...register("password", {
-                  required: "Password is required",
-                  minLength: {
-                    value: 6,
-                    message: "Minimum 6 characters"
-                  }
-                /*  pattern: {
-                    value: /^(?=.*[A-Z])(?=.*[0-9]).*$/,
-                    message: "Must contain 1 uppercase & 1 number"
-                  } */
-                })}
-              />
-              {errors.password && (
-                <p className="text-red-500 text-sm">{errors.password.message}</p>
-              )}
-            </div>
-
-            {/* CONFIRM PASSWORD */}
-            <div>
-              <input
-                type="password"
-                placeholder="Confirm Password"
-                className="w-full p-3 border rounded-lg"
-                {...register("confirmPassword", {
-                  required: "Confirm your password",
-                  validate: (value) =>
-                    value === password || "Passwords do not match"
-                })}
-              />
-              {errors.confirmPassword && (
-                <p className="text-red-500 text-sm">
-                  {errors.confirmPassword.message}
-                </p>
-              )}
-            </div>
-
-            {/* BUTTON */}
-            <button
-              type="submit"
-              className="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600"
-            >
-              Signup
-            </button>
-
-          </form>
-
-          {/* LOGIN LINK */}
-          <p className="mt-4 text-sm text-center">
-            Already have an account?{" "}
-            <span
-              onClick={() => navigate("/")}
-              className="text-blue-500 cursor-pointer"
-            >
-              Login
-            </span>
-          </p>
-
+        {/* LEFT IMAGE */}
+        <div className="col-md-6 d-none d-md-block p-0">
+          <img
+            src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d"
+            alt="signup"
+            className="img-fluid h-100 w-100"
+            style={{ objectFit: "cover" }}
+          />
         </div>
-      </div>
 
+        {/* RIGHT FORM */}
+        <div className="col-md-6 d-flex align-items-center justify-content-center">
+          <div className="card shadow p-4" style={{ width: "100%", maxWidth: "420px" }}>
+
+            <h3 className="text-center mb-2">Create Account 🚀</h3>
+            <p className="text-center text-muted mb-4">Signup to get started</p>
+
+            <form onSubmit={handleSubmit(onSubmit)}>
+
+              {/* NAME */}
+              <div className="mb-3">
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Full Name"
+                  {...register("name", {
+                    required: "Name is required",
+                    minLength: {
+                      value: 3,
+                      message: "Minimum 3 characters"
+                    }
+                  })}
+                />
+                {errors.name && (
+                  <small className="text-danger">{errors.name.message}</small>
+                )}
+              </div>
+
+              {/* EMAIL */}
+              <div className="mb-3">
+                <input
+                  type="email"
+                  className="form-control"
+                  placeholder="Email"
+                  {...register("email", {
+                    required: "Email is required",
+                    pattern: {
+                      value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                      message: "Invalid email format"
+                    }
+                  })}
+                />
+                {errors.email && (
+                  <small className="text-danger">{errors.email.message}</small>
+                )}
+              </div>
+
+              {/* PASSWORD */}
+              <div className="mb-3">
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Password"
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: {
+                      value: 6,
+                      message: "Minimum 6 characters"
+                    }
+                  })}
+                />
+                {errors.password && (
+                  <small className="text-danger">{errors.password.message}</small>
+                )}
+              </div>
+
+              {/* CONFIRM PASSWORD */}
+              <div className="mb-3">
+                <input
+                  type="password"
+                  className="form-control"
+                  placeholder="Confirm Password"
+                  {...register("confirmPassword", {
+                    required: "Confirm your password",
+                    validate: (value) =>
+                      value === password || "Passwords do not match"
+                  })}
+                />
+                {errors.confirmPassword && (
+                  <small className="text-danger">
+                    {errors.confirmPassword.message}
+                  </small>
+                )}
+              </div>
+              <div className="mb-3">
+                <select
+                  className="form-control"
+                  {...register("role", {
+                    required: "Role is required"
+                  })}
+                >
+                  <option value="">Select Role</option>
+                  <option value="buyer">Buyer</option>
+                  <option value="seller">Seller</option>
+                </select>
+                {errors.role && (
+                  <small className="text-danger">{errors.role.message}</small>
+                )}
+              </div>
+
+              {/* BUTTON */}
+              <button className="btn btn-success w-100 mb-3">
+                Signup
+              </button>
+
+            </form>
+
+            {/* LOGIN LINK */}
+            <p className="text-center">
+              Already have an account?{" "}
+              <span
+                onClick={() => navigate("/")}
+                className="text-primary"
+                style={{ cursor: "pointer" }}
+              >
+                Login
+              </span>
+            </p>
+
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }

@@ -1,26 +1,29 @@
-import axios from "axios";
-import React from "react";
+import API from "../../services/Api"; 
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useLocation, useNavigate } from "react-router-dom";
 
 export const ResetPassword = () => {
 
-  const { register, handleSubmit } = useForm();
+  const { register, handleSubmit, formState: { errors } } = useForm();
   const location = useLocation();
   const navigate = useNavigate();
-
+  
+ 
   const email = location.state?.email;
+  useEffect(() => {
+  if (!email) {
+    alert("Invalid access ❌");
+    navigate("/forgotpassword");
+  }
+}, [email, navigate]);
 
   const onSubmit = async (data) => {
     try {
-      const res = await axios.post(
-        "http://localhost:5000/api/user/resetpassword",
-        {
-          email,
-          password: data.password
-        }
-      );
-
+      const res = await API.post("/user/resetpassword", {
+  email,
+  password: data.password
+});
       alert(res.data.message);
       navigate("/");
 
@@ -48,9 +51,23 @@ export const ResetPassword = () => {
         <h2 className="text-3xl font-bold mb-2">Reset Password</h2>
         <input
           type="password"
-          {...register("password")}
-         className="text-gray-500 mb-6"  placeholder="New Password"
+          placeholder="New Password"
+         
+         className="text-gray-500 mb-6"  
+         {...register("password", {
+  required: "Password required",
+  minLength: {
+    value: 6,
+    message: "Minimum 6 characters"
+  }
+})}
+
         />
+        {errors?.password && (
+  <p className="text-red-500 text-sm">
+    {errors.password.message}
+  </p>
+)}
         <button type="submit" className="w-full bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600">Reset</button>
       </form>
     </div>
